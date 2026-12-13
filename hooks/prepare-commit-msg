@@ -3,5 +3,18 @@
 # the PowerShell script that lies next to it.
 # The hook must never block a commit, that is why it always exits with 0.
 hookDir=$(dirname "$0")
-powershell.exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -File "$hookDir/prepare-commit-msg.ps1" "$1" "$2" "$3"
+scriptPath="$hookDir/prepare-commit-msg.ps1"
+
+# Normal git commit passes the message file as the first argument.
+if [ -n "$1" ]; then
+  powershell.exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -File "$scriptPath" "$1" "$2" "$3"
+  exit 0
+fi
+
+# Fork button "Run prepare-commit-msg hook" passes no arguments
+# and takes the draft from standard output, so a temporary file is used.
+draftFile=$(mktemp)
+powershell.exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -File "$scriptPath" "$(cygpath -w "$draftFile")" >&2
+grep -v '^#' "$draftFile"
+rm -f "$draftFile"
 exit 0
