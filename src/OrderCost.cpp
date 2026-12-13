@@ -15,6 +15,7 @@ int main() {
   double discountPercent;
   double percentBase = 100.0;
   double taxPercent = 20.0;
+  double deliveryCost = 300.0;
   double totalCost;
   double discountAmount;
   double taxAmount;
@@ -38,12 +39,13 @@ int main() {
   totalCost = unitPrice * itemCount;
   discountAmount = totalCost * discountPercent / percentBase;
   taxAmount = (totalCost - discountAmount) * taxPercent / percentBase;
-  finalCost = totalCost - discountAmount + taxAmount;
+  finalCost = totalCost - discountAmount + taxAmount + deliveryCost;
 
   // Output block
   cout << "Total cost: " << totalCost
        << "\nDiscount: " << discountAmount
        << "\nTax: " << taxAmount
+       << "\nDelivery: " << deliveryCost
        << "\nFinal cost: " << finalCost;
 
   return 0;
