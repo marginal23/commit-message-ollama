@@ -25,7 +25,7 @@ $maxHeaderLength = 72
 $maxAttemptCount = 2
 $minCopiedLength = 15
 $typeNames = @("feat", "fix", "docs", "style", "refactor", "perf", "test", "build", "ci", "chore", "revert")
-$headerPattern = "^(" + ($typeNames -join "|") + ")(\([a-z0-9][a-z0-9._/-]*\))?(!)?: (\S.*)$"
+$headerPattern = "^(" + ($typeNames -join "|") + ")(\([a-z0-9._/-]+\))?(!)?: (\S.*)$"
 $noBomUtf8 = New-Object System.Text.UTF8Encoding $false
 
 $systemText = @"
@@ -100,7 +100,7 @@ function ConvertTo-CommitHeader([string]$rawAnswer) {
       $commitType = $headerMatch.Groups[1].Value.ToLower()
       $commitScope = $headerMatch.Groups[2].Value.Trim("(", ")").ToLower()
       # The model sometimes puts a path into the scope: keep only the file name without extension
-      $commitScope = ($commitScope -split "/")[-1]
+      $commitScope = ($commitScope -split "/")[-1].TrimStart(".")
       $commitScope = ($commitScope -split "\.")[0]
       # A type name such as "chore" is not a scope
       if ($typeNames -contains $commitScope) {
@@ -143,7 +143,11 @@ if ($skipSources -contains $messageSource) {
 }
 
 $originalText = [System.IO.File]::ReadAllText($messageFile, $noBomUtf8)
-$typedLines = @($originalText -split "`r?`n" | Where-Object { $_.Trim() -ne "" -and -not $_.StartsWith("#") })
+# Trailers such as Co-Authored-By are added by git or Fork, they are not a typed message
+$trailerPattern = "^(co-authored-by|signed-off-by|reviewed-by|acked-by|helped-by):"
+$typedLines = @($originalText -split "`r?`n" | Where-Object {
+  $_.Trim() -ne "" -and -not $_.StartsWith("#") -and $_.Trim() -notmatch $trailerPattern
+})
 if ($typedLines.Count -gt 0) {
   Write-HookLog "A message is already typed: it is kept, no draft generated."
   exit 0
