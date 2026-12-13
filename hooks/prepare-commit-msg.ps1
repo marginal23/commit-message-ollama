@@ -190,6 +190,16 @@ if (-not [string]::IsNullOrWhiteSpace($modelFromConfig)) {
   $modelName = $modelFromConfig.Trim()
 }
 
+$urlFromConfig = git config --get hooks.ollamaUrl
+if (-not [string]::IsNullOrWhiteSpace($urlFromConfig)) {
+  $ollamaUrl = $urlFromConfig.Trim()
+}
+
+$timeoutFromConfig = git config --get hooks.ollamaTimeout
+if ($timeoutFromConfig -match "^\d+$") {
+  $timeoutSeconds = [int]$timeoutFromConfig
+}
+
 $fileDiffLength = [math]::Max($minFileDiffLength, [math]::Floor($maxDiffLength / $changedPaths.Count))
 $isDiffCut = $false
 $stagedDiff = ""
