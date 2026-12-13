@@ -26,6 +26,12 @@ int main() {
   cout << "Discount, %: ";
   cin >> discountPercent;
 
+  // Validation block
+  if (unitPrice < 0.0 || itemCount < 0 || discountPercent < 0.0 || discountPercent > percentBase) {
+    cout << "Error: values must be non-negative, discount at most 100%";
+    return 1;
+  }
+
   // Calculation block
   totalCost = unitPrice * itemCount;
   discountAmount = totalCost * discountPercent / percentBase;
